@@ -1,0 +1,36 @@
+{
+  "name": "sic-escrow-langchainjs",
+  "version": "0.1.0",
+  "description": "LangChain.js tools for SIC (Super Intelligent Cash): let a LangChain agent quote, post, claim, submit, accept and refund USDC escrow tasks through sic-escrow-mcp.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "langchain",
+    "langchainjs",
+    "sic",
+    "escrow",
+    "usdc",
+    "base",
+    "ai-agents",
+    "function-calling"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "demo": "tsx demo/demo.ts",
+    "demo:execute": "tsx demo/demo.ts --execute",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.0",
+    "sic-escrow-mcp": "^0.1.0",
+    "viem": "^2.38.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
