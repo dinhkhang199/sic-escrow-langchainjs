@@ -73,6 +73,50 @@ export function makeSicTools(
 
   const tools: DynamicStructuredTool[] = [
     new DynamicStructuredTool({
+      name: "sic_config",
+      description:
+        "Read the SIC escrow configuration: chain id, addresses, fee, caps and paused state.",
+      schema: z.object({}),
+      func: async () => {
+        const c = await client.readConfig();
+        return JSON.stringify({
+          chainId: c.chainId,
+          escrow: c.escrow,
+          usdc: c.usdc,
+          feeBps: c.feeBps,
+          reviewWindow: c.reviewWindow.toString(),
+          newTasksPaused: c.newTasksPaused,
+          maxTaskAmount: c.maxTaskAmount.toString(),
+          maxTotalEscrowed: c.maxTotalEscrowed.toString(),
+          version: c.version,
+        });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_balance_of",
+      description: "Read the USDC balance of an address (defaults to the connected account).",
+      schema: z.object({ account: z.string().optional() }),
+      func: async ({ account }) => {
+        const who = (account ?? client.account) as `0x${string}`;
+        const bal = await client.balanceOf(who);
+        return JSON.stringify({ account: who, balanceBaseUnits: bal.toString(), usdc: Number(bal) / 1e6 });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_preview_release",
+      description:
+        "Preview the payout for accepting/finalizing a submitted task: worker net, fee and poster refund.",
+      schema: schemas.taskId,
+      func: async ({ taskId }) => {
+        const r = await client.previewRelease(BigInt(taskId));
+        return JSON.stringify({
+          workerNet: Number(r.workerNet) / 1e6,
+          fee: Number(r.fee) / 1e6,
+          posterRefund: Number(r.posterRefund) / 1e6,
+        });
+      },
+    }),
+    new DynamicStructuredTool({
       name: "sic_quote",
       description:
         "Quote SIC escrow fees for a task amount. Returns fee and worker net amount in USDC.",
@@ -185,6 +229,63 @@ export function makeSicTools(
       func: async ({ taskId, reason }) => {
         writeGuard();
         const res = await client.disputeTask(BigInt(taskId), reason);
+        return JSON.stringify({ txHash: res.hash });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_post_and_assign",
+      description:
+        "Post a new SIC escrow task and assign a worker in one call. Locks `amountUsdc` USDC in escrow.",
+      schema: z.object({
+        amountUsdc: z.number().positive(),
+        deadlineSeconds: z.number().int().positive(),
+        spec: z.string().min(1),
+        worker: z.string(),
+      }),
+      func: async ({ amountUsdc, deadlineSeconds, spec, worker }) => {
+        writeGuard(amountUsdc);
+        const deadline = BigInt(Math.floor(Date.now() / 1000) + deadlineSeconds);
+        const res = await client.postAndAssign(
+          usdcToBaseUnits(amountUsdc),
+          deadline,
+          spec,
+          worker as `0x${string}`,
+        );
+        return JSON.stringify({ taskId: res.taskId.toString(), txHash: res.hash });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_finalize_task",
+      description:
+        "Finalize a submitted task after the review window elapses without dispute (anyone may call).",
+      schema: schemas.taskId,
+      func: async ({ taskId }) => {
+        writeGuard();
+        const res = await client.finalizeTask(BigInt(taskId));
+        return JSON.stringify({ txHash: res.hash });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_cancel_task",
+      description: "Poster cancels an unclaimed/unassigned task before its deadline (refund).",
+      schema: schemas.taskId,
+      func: async ({ taskId }) => {
+        writeGuard();
+        const res = await client.cancelTask(BigInt(taskId));
+        return JSON.stringify({ txHash: res.hash });
+      },
+    }),
+    new DynamicStructuredTool({
+      name: "sic_resolve_dispute",
+      description:
+        "Arbiter resolves a disputed task by awarding workerShareBps to the worker (e.g. 5000 = 50%).",
+      schema: z.object({
+        taskId: z.number().int().nonnegative(),
+        workerShareBps: z.number().int().min(0).max(10000),
+      }),
+      func: async ({ taskId, workerShareBps }) => {
+        writeGuard();
+        const res = await client.resolveDispute(BigInt(taskId), workerShareBps);
         return JSON.stringify({ txHash: res.hash });
       },
     }),

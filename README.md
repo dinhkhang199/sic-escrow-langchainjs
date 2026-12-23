@@ -14,17 +14,31 @@ A LangChain.js agent can quote, post, claim, assign, submit, accept, dispute and
 
 | Tool | Writes? | What it does |
 | --- | --- | --- |
+| `sic_config` | no | Read escrow config: chain, addresses, fee, caps, paused |
+| `sic_balance_of` | no | Read USDC balance of an address |
 | `sic_quote` | no | Quote fee and worker net for an amount (USDC) |
 | `sic_list_tasks` | no | List all tasks with status and parties |
 | `sic_read_task` | no | Read one task by id |
+| `sic_preview_release` | no | Preview accept/finalize payout: worker net, fee, refund |
 | `sic_preview_resolve` | no | Preview a dispute split for a worker share |
 | `sic_post_task` | yes | Post a task, locking USDC until a deadline |
+| `sic_post_and_assign` | yes | Post a task and assign a worker in one call |
 | `sic_claim_task` | yes | Worker claims an open task |
 | `sic_assign_worker` | yes | Poster assigns a worker to a task |
 | `sic_submit_result` | yes | Worker submits a result (hashed on-chain) |
 | `sic_accept_task` | yes | Poster accepts and releases USDC minus fee |
 | `sic_dispute_task` | yes | Poster disputes a submitted task |
+| `sic_resolve_dispute` | yes | Arbiter resolves a dispute with a worker share |
+| `sic_finalize_task` | yes | Finalize after the review window, no dispute |
+| `sic_cancel_task` | yes | Poster cancels an unclaimed task before deadline |
 | `sic_refund_task` | yes | Refund an unclaimed task after its deadline |
+
+### Offline tests
+
+```bash
+npm test          # node:test against a fake client: gating, cap, base units, quote
+npm run typecheck # tsc --noEmit
+```
 
 Read tools are always enabled. Write tools are **disabled by default** and only returned when `allowWrites: true`. A `maxTaskUsdc` cap is enforced locally too.
 

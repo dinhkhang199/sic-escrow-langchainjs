@@ -20,6 +20,7 @@
   "scripts": {
     "demo": "tsx demo/demo.ts",
     "demo:execute": "tsx demo/demo.ts --execute",
+    "test": "node --test test/tools.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
