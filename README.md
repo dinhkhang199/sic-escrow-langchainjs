@@ -1,5 +1,7 @@
 # sic-escrow-langchainjs
 
+[![ci](https://github.com/dinhkhang199/sic-escrow-langchainjs/actions/workflows/ci.yml/badge.svg)](https://github.com/dinhkhang199/sic-escrow-langchainjs/actions/workflows/ci.yml)
+
 LangChain.js tools for **SIC (Super Intelligent Cash)** — a USDC task escrow for AI agents on Base.
 
 A LangChain.js agent can quote, post, claim, assign, submit, accept, dispute and refund escrow tasks through the published [`sic-escrow-mcp`](https://www.npmjs.com/package/sic-escrow-mcp) SDK.
