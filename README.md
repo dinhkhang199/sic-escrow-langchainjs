@@ -85,7 +85,7 @@ To let the agent spend, set `allowWrites: true` and use a dedicated wallet holdi
 Requirements: Node.js 20+ and [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `anvil`, `cast`) on your PATH. The sibling `sic` repo (or set `SIC_DIR`) must be present for the deploy script.
 
 ```bash
-# Dry run (default): prints the plan, sends nothing.
+# Dry run (default): prints the plan, reads no chain, sends nothing.
 ./demo/run.sh
 
 # Execute locally: starts Anvil, deploys MockUSDC + SICEscrow, mints mock USDC to

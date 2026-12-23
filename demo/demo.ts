@@ -52,25 +52,37 @@ async function callTool(tools: Awaited<ReturnType<typeof makeSicTools>>, name: s
 
 async function main() {
   const execute = process.argv.includes("--execute") || process.env.SIC_DEMO_EXECUTE === "true";
+
+  if (!execute) {
+    console.log("SIC LangChain.js demo (DRY-RUN)");
+    console.log("  Reads no chain, signs nothing, sends nothing.");
+    console.log("  1. sic_quote           (5 USDC -> fee 0.025, worker net 4.975)");
+    console.log("  2. sic_post_task       (poster locks 5 USDC, deadline +3600s)");
+    console.log("  3. sic_claim_task      (worker claims the open task)");
+    console.log("  4. sic_read_task       (worker reads task -> Assigned)");
+    console.log("  5. sic_submit_result   (worker submits result hash)");
+    console.log("  6. sic_accept_task     (poster accepts -> worker paid 4.975 USDC)");
+    console.log("  7. sic_read_task       (poster reads task -> Accepted)");
+    console.log("  8. worker USDC balance delta == 4.975 USDC");
+    console.log("Dry-run: set --execute to run on local Anvil.");
+    return;
+  }
+
   const { rpcUrl, usdc, escrow } = readDeploy();
 
   const poster = await createSicClient({ rpcUrl, escrow, usdc, privateKey: ANVIL_POSTER_KEY });
   const worker = await createSicClient({ rpcUrl, escrow, usdc, privateKey: ANVIL_WORKER_KEY });
-  console.log(`SIC LangChain.js demo (${execute ? "EXECUTE" : "DRY-RUN"})`);
+  console.log(`SIC LangChain.js demo (EXECUTE)`);
   console.log(`  rpc    ${rpcUrl}`);
   console.log(`  escrow ${escrow}`);
   console.log(`  usdc   ${usdc}`);
   console.log(`  poster ${poster.account} (LangChain agent tools)`);
   console.log(`  worker ${worker.account} (LangChain agent tools)`);
 
-  const posterTools = makeSicTools(poster, { allowWrites: execute, maxTaskUsdc: 5 });
-  const workerTools = makeSicTools(worker, { allowWrites: execute, maxTaskUsdc: 5 });
+  const posterTools = makeSicTools(poster, { allowWrites: true, maxTaskUsdc: 5 });
+  const workerTools = makeSicTools(worker, { allowWrites: true, maxTaskUsdc: 5 });
 
   console.log("1. sic_quote (poster):", await callTool(posterTools, "sic_quote", { amountUsdc: 5 }));
-  if (!execute) {
-    console.log("Dry-run: set --execute to send transactions on local Anvil.");
-    return;
-  }
 
   const posted = JSON.parse(
     await callTool(posterTools, "sic_post_task", {
