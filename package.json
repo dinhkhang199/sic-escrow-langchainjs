@@ -27,7 +27,15 @@
     "@langchain/core": "^0.3.0",
     "sic-escrow-mcp": "^0.1.0",
     "viem": "^2.38.0",
-    "zod": "^3.23.0"
+    "zod": "^4.6.6"
+  },
+  "overrides": {
+    "zod": "^4.6.6",
+    "sic-escrow-mcp": {
+      "zod": "^4.6.6"
+    },
+    "langsmith": "^0.16.2",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
